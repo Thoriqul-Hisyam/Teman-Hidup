@@ -22,3 +22,20 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+subprojects {
+    val project = this
+    fun configure() {
+        val android = project.extensions.findByName("android")
+        if (android != null) {
+            (android as? com.android.build.gradle.BaseExtension)?.compileSdkVersion(36)
+        }
+    }
+    if (project.state.executed) {
+        configure()
+    } else {
+        project.afterEvaluate {
+            configure()
+        }
+    }
+}

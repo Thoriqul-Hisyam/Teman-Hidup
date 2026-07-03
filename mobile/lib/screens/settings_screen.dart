@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/theme_provider.dart';
 import 'calendar_screen.dart';
 import 'habit_screen.dart';
 import 'vault_screen.dart';
@@ -13,14 +14,14 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthProvider>(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final themeProvider = Provider.of<ThemeProvider>(context);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.only(top: 8, bottom: 120),
         children: [
           // Profile segment
           Padding(
@@ -58,40 +59,40 @@ class SettingsScreen extends StatelessWidget {
             context,
             icon: Icons.calendar_month,
             color: Colors.blueAccent,
-            title: 'Calendar Schedule',
-            subtitle: 'Manage events, tasks, & reminders',
+            title: 'Kalender & Agenda',
+            subtitle: 'Kelola agenda, tugas, & pengingat',
             destination: const CalendarScreen(),
           ),
           _buildNavigationTile(
             context,
             icon: Icons.repeat_one,
-            color: Color(0xFF10B981),
+            color: const Color(0xFF10B981),
             title: 'Habit Tracker',
-            subtitle: 'Check-in streaks & routines',
+            subtitle: 'Pantau kebiasaan harian & rutinitas',
             destination: const HabitScreen(),
           ),
           _buildNavigationTile(
             context,
             icon: Icons.folder_shared,
             color: Colors.amber,
-            title: 'Secure Document Vault',
-            subtitle: 'Simulate KTP, SIM, STNK scans storage',
+            title: 'Dokumen Manager',
+            subtitle: 'Simpan & kelola scan file dokumen maksimal 2MB',
             destination: const VaultScreen(),
           ),
           _buildNavigationTile(
             context,
             icon: Icons.health_and_safety_outlined,
             color: Colors.pinkAccent,
-            title: 'Women\'s Health Cycle',
-            subtitle: 'Log symptoms, forecast ovulation periods',
+            title: 'Siklus Kesehatan Wanita',
+            subtitle: 'Pantau gejala & prediksi masa subur',
             destination: const HealthScreen(),
           ),
           _buildNavigationTile(
             context,
             icon: Icons.support_agent,
             color: const Color(0xFF6366F1),
-            title: 'AI Productivity Assistant',
-            subtitle: 'Chat natural language shortcuts parser',
+            title: 'AI Assistant',
+            subtitle: 'Parser bahasa alami asisten Teman Hidup',
             destination: const AiAssistantScreen(),
           ),
 
@@ -101,13 +102,11 @@ class SettingsScreen extends StatelessWidget {
           _buildSectionHeader('Preferences'),
           SwitchListTile(
             title: const Text('Theme preference'),
-            subtitle: const Text('Sleek dark glassmorphism'),
-            value: true,
+            subtitle: const Text('Mode gelap glassmorphic premium'),
+            value: themeProvider.isDarkMode,
             activeColor: const Color(0xFF6366F1),
             onChanged: (val) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Theme automatically locked to dark mode for rich aesthetics!')),
-              );
+              themeProvider.toggleTheme(val);
             },
             secondary: const Icon(Icons.dark_mode_outlined),
           ),

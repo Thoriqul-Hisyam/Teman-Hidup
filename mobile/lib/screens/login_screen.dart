@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/teman_hidup_logo.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -129,32 +130,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           children: [
                             const SizedBox(height: 12),
                             Center(
-                              child: Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFF4F8CFF), // primaryBlue
-                                      Color(0xFF8B7CFF), // primaryPurple
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF6366F1).withOpacity(0.3),
-                                      blurRadius: 16,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ],
-                                ),
-                                child: const Icon(
-                                  Icons.favorite_rounded,
-                                  size: 48,
-                                  color: Colors.white,
-                                ),
-                              ),
+                              child: const TemanHidupLogo(size: 88),
                             ),
                             const SizedBox(height: 20),
                             Text(

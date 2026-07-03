@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import '../core/api_client.dart';
 import '../models/models.dart';
 
@@ -29,22 +30,26 @@ class DocumentsProvider extends ChangeNotifier {
   }
 
   Future<bool> addDocument({
-    required String type,
     required String title,
-    required String docNumber,
-    DateTime? expiryDate,
-    bool isEncrypted = false,
+    required String filePath,
   }) async {
     try {
-      final response = await ApiClient.post('/vault', {
-        'type': type,
+      final ext = filePath.split('.').last.toLowerCase();
+      final fields = {
         'title': title,
-        'doc_number': docNumber,
-        'expiry_date': expiryDate?.toUtc().toIso8601String(),
-        'is_encrypted': isEncrypted,
-      });
+        'type': ext,
+        'doc_number': '',
+        'is_encrypted': 'false',
+      };
 
-      if (response.statusCode == 201) {
+      final streamedResponse = await ApiClient.uploadDocument(
+        path: '/vault',
+        fields: fields,
+        filePath: filePath,
+      );
+
+      if (streamedResponse.statusCode == 201) {
+        final response = await http.Response.fromStream(streamedResponse);
         final document = Document.fromJson(jsonDecode(response.body));
         _documents.insert(0, document);
         notifyListeners();

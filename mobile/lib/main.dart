@@ -10,6 +10,7 @@ import 'providers/reminders_provider.dart';
 import 'providers/vehicles_provider.dart';
 import 'providers/health_provider.dart';
 import 'providers/documents_provider.dart';
+import 'providers/theme_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
@@ -33,6 +34,7 @@ Widget buildApp() {
       ChangeNotifierProvider(create: (_) => VehiclesProvider()..fetchVehicles()),
       ChangeNotifierProvider(create: (_) => HealthProvider()..fetchHealthData()),
       ChangeNotifierProvider(create: (_) => DocumentsProvider()..fetchDocuments()),
+      ChangeNotifierProvider(create: (_) => ThemeProvider()),
     ],
     child: const TemanHidupApp(),
   );
@@ -52,12 +54,14 @@ class TemanHidupApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return MaterialApp(
       title: 'Teman Hidup',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.light,
+      themeMode: themeProvider.themeMode,
       home: const MainAppLoader(),
     );
   }

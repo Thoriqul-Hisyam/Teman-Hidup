@@ -8,6 +8,7 @@ import '../providers/habit_provider.dart';
 import '../providers/reminders_provider.dart';
 import '../providers/health_provider.dart';
 import '../providers/documents_provider.dart';
+import '../providers/vehicles_provider.dart';
 
 import '../models/models.dart';
 
@@ -21,6 +22,7 @@ import 'vault_screen.dart';
 import 'health_screen.dart';
 import 'ai_assistant_screen.dart';
 import 'reminders_screen.dart';
+import 'vehicles_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -50,15 +52,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppTheme.lightGray,
+      backgroundColor: isDark ? const Color(0xFF090B12) : AppTheme.lightGray,
       body: Stack(
         children: [
           Positioned.fill(
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppTheme.lightGray, Color(0xFFFDFEFF)],
+                  colors: isDark
+                      ? [const Color(0xFF090B12), const Color(0xFF121722)]
+                      : [AppTheme.lightGray, const Color(0xFFFDFEFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
@@ -214,6 +219,7 @@ class _DashboardHubViewState extends State<DashboardHubView> {
 
   Widget _buildToggleButton(int tabIndex, String label) {
     final active = _activeTab == tabIndex;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -223,9 +229,11 @@ class _DashboardHubViewState extends State<DashboardHubView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: active ? Colors.white : Colors.transparent,
+          color: active 
+              ? (isDark ? Colors.white.withOpacity(0.15) : Colors.white) 
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          boxShadow: active
+          boxShadow: active && !isDark
               ? [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.06),
@@ -240,7 +248,9 @@ class _DashboardHubViewState extends State<DashboardHubView> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: active ? AppTheme.primaryBlue : const Color(0xFF6B7280),
+            color: active 
+                ? (isDark ? Colors.white : AppTheme.primaryBlue) 
+                : (isDark ? Colors.white60 : const Color(0xFF6B7280)),
           ),
         ),
       ),
@@ -278,7 +288,7 @@ class _DashboardHubViewState extends State<DashboardHubView> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.primaryBlack.withOpacity(0.85),
+                  color: isDark ? Colors.white.withOpacity(0.9) : AppTheme.primaryBlack.withOpacity(0.85),
                 ),
               ),
               Container(
@@ -298,7 +308,7 @@ class _DashboardHubViewState extends State<DashboardHubView> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF6B7280),
+                color: isDark ? Colors.white.withOpacity(0.75) : const Color(0xFF6B7280),
                 height: 1.35,
               ),
               maxLines: 3,
@@ -312,6 +322,7 @@ class _DashboardHubViewState extends State<DashboardHubView> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final auth = Provider.of<AuthProvider>(context);
     final todo = Provider.of<TodoProvider>(context);
     final budget = Provider.of<BudgetProvider>(context);
@@ -319,6 +330,7 @@ class _DashboardHubViewState extends State<DashboardHubView> {
     final reminders = Provider.of<RemindersProvider>(context);
     final health = Provider.of<HealthProvider>(context);
     final documents = Provider.of<DocumentsProvider>(context);
+    final vehicles = Provider.of<VehiclesProvider>(context);
 
     // Compute values for Today or Tomorrow
     final now = DateTime.now();
@@ -445,7 +457,7 @@ class _DashboardHubViewState extends State<DashboardHubView> {
                         'Agenda Hub',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.primaryBlack,
+                          color: isDark ? Colors.white : AppTheme.primaryBlack,
                         ),
                       ),
                       Container(
@@ -578,6 +590,16 @@ class _DashboardHubViewState extends State<DashboardHubView> {
                   icon: Icons.favorite_border_rounded,
                   color: const Color(0xFFF26C9A),
                   destination: const HealthScreen(),
+                ),
+                _buildLaunchpadCard(
+                  context,
+                  title: 'Vehicles',
+                  subtitle: vehicles.vehicles.isEmpty
+                      ? 'Register vehicle'
+                      : '${vehicles.vehicles.length} vehicle(s) registered',
+                  icon: Icons.directions_car_filled_outlined,
+                  color: const Color(0xFF3F51B5),
+                  destination: const VehiclesScreen(),
                 ),
               ],
             ),

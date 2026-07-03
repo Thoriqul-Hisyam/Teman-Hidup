@@ -92,6 +92,62 @@ class VehiclesProvider extends ChangeNotifier {
     return true;
   }
 
+  Future<bool> updateVehicle(int id, {
+    required String name,
+    required String licensePlate,
+    required int odometer,
+    required int lastServiceOdo,
+    required int nextServiceOdo,
+    required int oilChangeDueOdo,
+    DateTime? taxExpiry,
+    DateTime? stnkExpiry,
+    DateTime? simExpiry,
+  }) async {
+    try {
+      final response = await ApiClient.put('/vehicles/$id', {
+        'name': name,
+        'license_plate': licensePlate,
+        'odometer': odometer,
+        'last_service_odo': lastServiceOdo,
+        'next_service_odo': nextServiceOdo,
+        'oil_change_due_odo': oilChangeDueOdo,
+        'tax_expiry': taxExpiry?.toUtc().toIso8601String(),
+        'stnk_expiry': stnkExpiry?.toUtc().toIso8601String(),
+        'sim_expiry': simExpiry?.toUtc().toIso8601String(),
+      });
+
+      if (response.statusCode == 200) {
+        final updated = Vehicle.fromJson(jsonDecode(response.body));
+        final idx = _vehicles.indexWhere((item) => item.id == id);
+        if (idx != -1) {
+          _vehicles[idx] = updated;
+          notifyListeners();
+        }
+        return true;
+      }
+    } catch (_) {}
+
+    // Offline fallback: update locally
+    final idx = _vehicles.indexWhere((item) => item.id == id);
+    if (idx != -1) {
+      _vehicles[idx] = Vehicle(
+        id: id,
+        userId: _vehicles[idx].userId,
+        name: name,
+        licensePlate: licensePlate,
+        odometer: odometer,
+        lastServiceOdo: lastServiceOdo,
+        nextServiceOdo: nextServiceOdo,
+        oilChangeDueOdo: oilChangeDueOdo,
+        taxExpiry: taxExpiry,
+        stnkExpiry: stnkExpiry,
+        simExpiry: simExpiry,
+      );
+      notifyListeners();
+    }
+    return true;
+  }
+
   List<Vehicle> _getSeedVehicles() {
     return [
       Vehicle(

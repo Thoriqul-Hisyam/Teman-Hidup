@@ -16,9 +16,11 @@ import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'services/notification_service.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService().init();
   runApp(buildApp());
 }
 
@@ -97,6 +99,10 @@ class _MainAppLoaderState extends State<MainAppLoader> {
     try {
       final prefs = await SharedPreferences.getInstance();
       _seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
+    } catch (_) {}
+
+    try {
+      await NotificationService().requestPermissions();
     } catch (_) {}
 
     // Small delay to show the beautiful theme-matched splash screen

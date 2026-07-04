@@ -39,3 +39,18 @@ subprojects {
         }
     }
 }
+
+gradle.projectsEvaluated {
+    subprojects.forEach { sub ->
+        sub.tasks.withType(JavaCompile::class.java).all {
+            sourceCompatibility = "17"
+            targetCompatibility = "17"
+        }
+        sub.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java).all {
+            compilerOptions {
+                jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            }
+        }
+    }
+}
+

@@ -105,7 +105,7 @@ class Reminder {
       title: json['title'] ?? '',
       message: json['message'] ?? '',
       type: json['type'] ?? 'once',
-      triggerTime: json['trigger_time'] != null ? DateTime.parse(json['trigger_time']) : DateTime.now(),
+      triggerTime: json['trigger_time'] != null ? DateTime.parse(json['trigger_time']).toLocal() : DateTime.now(),
       intervalDays: json['interval_days'] ?? 0,
       isActive: json['is_active'] ?? true,
       snoozeCount: json['snooze_count'] ?? 0,

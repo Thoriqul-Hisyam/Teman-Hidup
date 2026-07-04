@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../providers/reminders_provider.dart';
+import '../services/notification_service.dart';
 
 class ReminderScreen extends StatefulWidget {
   const ReminderScreen({super.key});
@@ -23,6 +26,40 @@ class _ReminderScreenState extends State<ReminderScreen> {
     _messageController.dispose();
     _intervalController.dispose();
     super.dispose();
+  }
+
+  Future<void> _testNotification() async {
+    try {
+      final scheduledTime = DateTime.now().add(const Duration(minutes: 1));
+      
+      debugPrint("=== NOTIFICATION DEBUG ===");
+      debugPrint("Current time: ${DateTime.now()}");
+      debugPrint("Scheduled for: $scheduledTime");
+      debugPrint("Timezone: ${DateTime.now().timeZoneName} (UTC${DateTime.now().timeZoneOffset})");
+
+      await NotificationService().scheduleNotification(
+        id: 99999,
+        title: '🔔 Test Scheduled',
+        body: 'Notifikasi scheduled berhasil! Dijadwalkan pada ${DateFormat('HH:mm:ss').format(scheduledTime)}',
+        scheduledDate: scheduledTime,
+      );
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Notification scheduled for ${DateFormat('HH:mm:ss').format(scheduledTime)} (1 min from now). Go to home screen and wait!'),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint("Notification test error: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), duration: const Duration(seconds: 5)),
+        );
+      }
+    }
   }
 
   void _showAddReminderSheet() {
@@ -131,6 +168,11 @@ class _ReminderScreenState extends State<ReminderScreen> {
       appBar: AppBar(
         title: const Text('Reminders', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_active),
+            tooltip: 'Test Notification',
+            onPressed: _testNotification,
+          ),
           IconButton(icon: const Icon(Icons.refresh), onPressed: () => reminders.fetchReminders()),
         ],
       ),

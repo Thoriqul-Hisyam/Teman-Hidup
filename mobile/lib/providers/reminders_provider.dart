@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../core/api_client.dart';
 import '../models/models.dart';
+import '../services/notification_service.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class RemindersProvider extends ChangeNotifier {
   List<Reminder> _reminders = [];
@@ -10,6 +12,48 @@ class RemindersProvider extends ChangeNotifier {
   List<Reminder> get reminders => _reminders;
   bool get isLoading => _isLoading;
   List<Reminder> get activeReminders => _reminders.where((reminder) => reminder.isActive).toList();
+
+  Future<void> _syncNotification(Reminder reminder) async {
+    try {
+      final notificationId = reminder.id % 2147483647;
+      if (reminder.isActive) {
+        DateTimeComponents? matchComponents;
+        if (reminder.type == 'daily') {
+          matchComponents = DateTimeComponents.time;
+        } else if (reminder.type == 'weekly') {
+          matchComponents = DateTimeComponents.dayOfWeekAndTime;
+        } else if (reminder.type == 'monthly') {
+          matchComponents = DateTimeComponents.dayOfMonthAndTime;
+        } else if (reminder.type == 'yearly') {
+          matchComponents = DateTimeComponents.dateAndTime;
+        }
+
+        await NotificationService().scheduleNotification(
+          id: notificationId,
+          title: reminder.title,
+          body: reminder.message,
+          scheduledDate: reminder.triggerTime,
+          matchDateTimeComponents: matchComponents,
+        );
+        debugPrint("Notification scheduled for reminder '${reminder.title}' at ${reminder.triggerTime}");
+      } else {
+        await NotificationService().cancelNotification(notificationId);
+      }
+    } catch (e) {
+      debugPrint("Error syncing notification for reminder ${reminder.id}: $e");
+    }
+  }
+
+  void _syncAllNotifications() {
+    try {
+      NotificationService().cancelAllNotifications();
+      for (final reminder in _reminders) {
+        _syncNotification(reminder);
+      }
+    } catch (e) {
+      debugPrint("Error syncing all notifications: $e");
+    }
+  }
 
   Future<void> fetchReminders() async {
     _isLoading = true;
@@ -25,6 +69,7 @@ class RemindersProvider extends ChangeNotifier {
       _reminders = _getSeedReminders();
     } finally {
       _isLoading = false;
+      _syncAllNotifications();
       notifyListeners();
     }
   }
@@ -36,6 +81,7 @@ class RemindersProvider extends ChangeNotifier {
     required DateTime triggerTime,
     required int intervalDays,
   }) async {
+    Reminder? newReminder;
     try {
       final response = await ApiClient.post('/reminders', {
         'title': title,
@@ -46,14 +92,15 @@ class RemindersProvider extends ChangeNotifier {
       });
 
       if (response.statusCode == 201) {
-        final reminder = Reminder.fromJson(jsonDecode(response.body));
-        _reminders.insert(0, reminder);
+        newReminder = Reminder.fromJson(jsonDecode(response.body));
+        _reminders.insert(0, newReminder);
+        _syncNotification(newReminder);
         notifyListeners();
         return true;
       }
     } catch (_) {}
 
-    _reminders.insert(0, Reminder(
+    newReminder = Reminder(
       id: DateTime.now().millisecondsSinceEpoch,
       userId: 1,
       title: title,
@@ -63,7 +110,9 @@ class RemindersProvider extends ChangeNotifier {
       intervalDays: intervalDays,
       isActive: true,
       snoozeCount: 0,
-    ));
+    );
+    _reminders.insert(0, newReminder);
+    _syncNotification(newReminder);
     notifyListeners();
     return true;
   }
@@ -73,18 +122,21 @@ class RemindersProvider extends ChangeNotifier {
     if (reminderIndex == -1) return false;
 
     final reminder = _reminders[reminderIndex];
+    Reminder? updatedReminder;
     try {
       final response = await ApiClient.put('/reminders/$id', {
         'is_active': isActive,
       });
       if (response.statusCode == 200) {
-        _reminders[reminderIndex] = Reminder.fromJson(jsonDecode(response.body));
+        updatedReminder = Reminder.fromJson(jsonDecode(response.body));
+        _reminders[reminderIndex] = updatedReminder;
+        _syncNotification(updatedReminder);
         notifyListeners();
         return true;
       }
     } catch (_) {}
 
-    _reminders[reminderIndex] = Reminder(
+    updatedReminder = Reminder(
       id: reminder.id,
       userId: reminder.userId,
       title: reminder.title,
@@ -95,6 +147,8 @@ class RemindersProvider extends ChangeNotifier {
       isActive: isActive,
       snoozeCount: reminder.snoozeCount,
     );
+    _reminders[reminderIndex] = updatedReminder;
+    _syncNotification(updatedReminder);
     notifyListeners();
     return true;
   }
@@ -104,12 +158,14 @@ class RemindersProvider extends ChangeNotifier {
       final response = await ApiClient.delete('/reminders/$id');
       if (response.statusCode == 200) {
         _reminders.removeWhere((item) => item.id == id);
+        NotificationService().cancelNotification(id % 2147483647);
         notifyListeners();
         return true;
       }
     } catch (_) {}
 
     _reminders.removeWhere((item) => item.id == id);
+    NotificationService().cancelNotification(id % 2147483647);
     notifyListeners();
     return true;
   }
